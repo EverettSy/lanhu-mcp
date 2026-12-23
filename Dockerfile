@@ -15,12 +15,16 @@ RUN sed -i 's|deb.debian.org|mirrors.aliyun.com|g' /etc/apt/sources.list.d/debia
 # can run; otherwise the driver exits 127 and apt deps never get installed (#140).
 COPY pyproject.toml README.md LICENSE lanhu_mcp_server.py ./
 COPY lanhu_design ./lanhu_design
+# Playwright 会在根路径后拼接 /builds/cft/...。npmmirror 上可用的是 binaries/playwright。
 ENV PLAYWRIGHT_DOWNLOAD_HOST=https://cdn.npmmirror.com/binaries/playwright
-ENV PLAYWRIGHT_CHROMIUM_DOWNLOAD_HOST=https://cdn.npmmirror.com/binaries/chrome-for-testing
+ENV PLAYWRIGHT_CHROMIUM_DOWNLOAD_HOST=https://cdn.npmmirror.com/binaries/playwright
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libatomic1 \
-    && pip install --no-cache-dir -i https://mirrors.aliyun.com/pypi/simple/ --trusted-host mirrors.aliyun.com . \
-    && python -m playwright install --with-deps chromium \
+    && (pip install --no-cache-dir -i https://mirrors.aliyun.com/pypi/simple/ --trusted-host mirrors.aliyun.com . \
+        || pip install --no-cache-dir .) \
+    && (python -m playwright install --with-deps chromium \
+        || env -u PLAYWRIGHT_DOWNLOAD_HOST -u PLAYWRIGHT_CHROMIUM_DOWNLOAD_HOST \
+           python -m playwright install --with-deps chromium) \
     && mkdir -p /app/data /app/logs \
     && rm -rf /var/lib/apt/lists/*
 

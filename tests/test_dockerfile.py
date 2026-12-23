@@ -12,3 +12,7 @@ def test_dockerfile_installs_libatomic_before_playwright_driver():
     assert atomic_at < playwright_at
     assert "apt-get update" in text
     assert "python -m playwright install --with-deps chromium" in text
+    assert "PLAYWRIGHT_CHROMIUM_DOWNLOAD_HOST=https://cdn.npmmirror.com/binaries/playwright" in text
+    assert "PLAYWRIGHT_CHROMIUM_DOWNLOAD_HOST=https://cdn.npmmirror.com/binaries/chrome-for-testing" not in text
+    assert "env -u PLAYWRIGHT_DOWNLOAD_HOST -u PLAYWRIGHT_CHROMIUM_DOWNLOAD_HOST" in text
+    assert "mirrors.aliyun.com/pypi/simple" in text
